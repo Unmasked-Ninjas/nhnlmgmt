@@ -1,18 +1,32 @@
 const express = require("express");
 const router = express.Router();
 const { auth } = require("../middleware/auth");
+const billingController = require("../controllers/billingController");
 
-// Placeholder routes - implement controllers similarly
-router.get("/", auth, (req, res) => res.json({ message: "Get all bills" }));
-router.get("/invoice/:id", auth, (req, res) =>
-  res.json({ message: "Get invoice" }),
+// Get occupied rooms for checkout
+router.get(
+  "/occupied-rooms",
+  auth,
+  billingController.getOccupiedRoomsForCheckout,
 );
-router.post("/", auth, (req, res) => res.json({ message: "Create bill" }));
-router.post("/invoice/:bookingId", auth, (req, res) =>
-  res.json({ message: "Generate invoice" }),
+
+// Get walk-in KOTs for checkout
+router.get("/walkin-kots", auth, billingController.getWalkinKotsForCheckout);
+
+// Get checkout invoice for a booking
+router.get("/invoice/:bookingId", auth, billingController.getCheckoutInvoice);
+
+// Get checkout invoice for a walk-in KOT
+router.get(
+  "/walkin-invoice/:kotId",
+  auth,
+  billingController.getWalkinCheckoutInvoice,
 );
-router.post("/:id/payment", auth, (req, res) =>
-  res.json({ message: "Process payment" }),
-);
+
+// Process checkout
+router.post("/checkout", auth, billingController.processCheckout);
+
+// Process checkout for walk-in KOTs
+router.post("/walkin-checkout", auth, billingController.processWalkinCheckout);
 
 module.exports = router;

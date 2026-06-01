@@ -1,27 +1,33 @@
 import api from "./api";
 
 export const billingService = {
-  getAllBills: async () => {
-    return await api.get("/billing");
+  // Get all occupied rooms for checkout
+  getOccupiedRoomsForCheckout: async () => {
+    return await api.get("/billing/occupied-rooms");
   },
 
-  getBillById: async (id) => {
-    return await api.get(`/billing/${id}`);
+  // Get walk-in KOTs for checkout
+  getWalkinKotsForCheckout: async () => {
+    return await api.get("/billing/walkin-kots");
   },
 
-  createBill: async (billData) => {
-    return await api.post("/billing", billData);
+  // Get checkout invoice for a booking
+  getCheckoutInvoice: async (bookingId) => {
+    return await api.get(`/billing/invoice/${bookingId}`);
   },
 
-  generateInvoice: async (bookingId) => {
-    return await api.post(`/billing/invoice/${bookingId}`);
+  // Get checkout invoice for a walk-in KOT
+  getWalkinCheckoutInvoice: async (kotId) => {
+    return await api.get(`/billing/walkin-invoice/${kotId}`);
   },
 
-  processPayment: async (billId, paymentData) => {
-    return await api.post(`/billing/${billId}/payment`, paymentData);
+  // Process checkout
+  processCheckout: async (checkoutData) => {
+    return await api.post("/billing/checkout", checkoutData);
   },
 
-  getInvoice: async (invoiceId) => {
-    return await api.get(`/billing/invoice/${invoiceId}`);
+  // Process checkout for walk-in KOTs
+  processWalkinCheckout: async (checkoutData) => {
+    return await api.post("/billing/walkin-checkout", checkoutData);
   },
 };

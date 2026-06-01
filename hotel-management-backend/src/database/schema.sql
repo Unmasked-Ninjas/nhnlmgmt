@@ -17,7 +17,7 @@ CREATE TABLE users (
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     phone VARCHAR(20),
-    role VARCHAR(50) DEFAULT 'staff' CHECK (role IN ('admin', 'manager', 'staff', 'receptionist')),
+    role VARCHAR(50) DEFAULT 'user' CHECK (role IN ('admin', 'user', 'manager', 'staff', 'receptionist')),
     status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -43,11 +43,14 @@ CREATE TABLE bookings (
     id SERIAL PRIMARY KEY,
     booking_id VARCHAR(50) UNIQUE NOT NULL,
     guest_name VARCHAR(255) NOT NULL,
-    guest_email VARCHAR(255),
     guest_phone VARCHAR(20) NOT NULL,
+    guest_id_type VARCHAR(50) NOT NULL CHECK (guest_id_type IN ('passport', 'license', 'nagarikta', 'rastriya_parichaya')),
+    guest_id_number VARCHAR(100) NOT NULL,
     room_id INTEGER REFERENCES rooms(id) ON DELETE SET NULL,
     check_in DATE NOT NULL,
     check_out DATE NOT NULL,
+    actual_check_in TIMESTAMP,
+    actual_check_out TIMESTAMP,
     number_of_guests INTEGER DEFAULT 1,
     special_requests TEXT,
     status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'checked-in', 'checked-out', 'cancelled')),
@@ -75,6 +78,8 @@ CREATE TABLE kot (
     kot_number VARCHAR(50) UNIQUE NOT NULL,
     room_id INTEGER REFERENCES rooms(id) ON DELETE SET NULL,
     booking_id INTEGER REFERENCES bookings(id) ON DELETE SET NULL,
+    guest_type VARCHAR(20) DEFAULT 'booking' CHECK (guest_type IN ('booking', 'walkin')),
+    walkin_name VARCHAR(255),
     status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending', 'preparing', 'completed', 'cancelled')),
     total_amount DECIMAL(10, 2),
     created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
@@ -112,6 +117,7 @@ CREATE TABLE billing (
     id SERIAL PRIMARY KEY,
     invoice_number VARCHAR(50) UNIQUE NOT NULL,
     booking_id INTEGER REFERENCES bookings(id) ON DELETE SET NULL,
+    kot_id INTEGER REFERENCES kot(id) ON DELETE SET NULL,
     room_charges DECIMAL(10, 2) DEFAULT 0,
     service_charges DECIMAL(10, 2) DEFAULT 0,
     kot_charges DECIMAL(10, 2) DEFAULT 0,
@@ -133,6 +139,7 @@ CREATE INDEX idx_bookings_dates ON bookings(check_in, check_out);
 CREATE INDEX idx_kot_status ON kot(status);
 CREATE INDEX idx_inventory_status ON inventory(status);
 CREATE INDEX idx_billing_status ON billing(payment_status);
+CREATE INDEX idx_billing_kot_id ON billing(kot_id);
 CREATE INDEX idx_users_email ON users(email);
 
 -- Create default admin user (password: admin123 - hashed)

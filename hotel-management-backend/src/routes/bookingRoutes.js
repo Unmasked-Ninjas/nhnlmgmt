@@ -8,6 +8,7 @@ const {
   checkIn,
   checkOut,
   cancelBooking,
+  deleteBooking,
 } = require("../controllers/bookingController");
 const { auth, authorize } = require("../middleware/auth");
 
@@ -18,5 +19,6 @@ router.put("/:id", auth, updateBooking);
 router.patch("/:id/checkin", auth, checkIn);
 router.patch("/:id/checkout", auth, checkOut);
 router.patch("/:id/cancel", auth, cancelBooking);
+router.delete("/:id", auth, deleteBooking);
 
 module.exports = router;

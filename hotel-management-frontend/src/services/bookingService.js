@@ -28,4 +28,8 @@ export const bookingService = {
   checkOut: async (id) => {
     return await api.patch(`/bookings/${id}/checkout`);
   },
+
+  deleteBooking: async (id) => {
+    return await api.delete(`/bookings/${id}`);
+  },
 };

@@ -1,50 +1,27 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Card from "../../common/Card/Card";
 
-const RecentActivity = () => {
-  const [activities, setActivities] = useState([]);
+// Helper function to format timestamp
+const formatTimestamp = (timestamp) => {
+  const now = new Date();
+  const activityDate = new Date(timestamp);
+  const diffInSeconds = Math.floor((now - activityDate) / 1000);
 
-  useEffect(() => {
-    // Fetch recent activities
-    const fetchActivities = async () => {
-      // API call to fetch activities
-      setActivities([
-        {
-          id: 1,
-          type: "booking",
-          message: "New booking for Room 101",
-          time: "2 minutes ago",
-        },
-        {
-          id: 2,
-          type: "checkout",
-          message: "Guest checked out from Room 205",
-          time: "15 minutes ago",
-        },
-        {
-          id: 3,
-          type: "payment",
-          message: "Payment received for Booking #1234",
-          time: "1 hour ago",
-        },
-        {
-          id: 4,
-          type: "kot",
-          message: "KOT created for Room 303",
-          time: "2 hours ago",
-        },
-        {
-          id: 5,
-          type: "inventory",
-          message: "Low stock alert: Towels",
-          time: "3 hours ago",
-        },
-      ]);
-    };
+  if (diffInSeconds < 60) {
+    return `${diffInSeconds} second${diffInSeconds !== 1 ? "s" : ""} ago`;
+  } else if (diffInSeconds < 3600) {
+    const minutes = Math.floor(diffInSeconds / 60);
+    return `${minutes} minute${minutes !== 1 ? "s" : ""} ago`;
+  } else if (diffInSeconds < 86400) {
+    const hours = Math.floor(diffInSeconds / 3600);
+    return `${hours} hour${hours !== 1 ? "s" : ""} ago`;
+  } else {
+    const days = Math.floor(diffInSeconds / 86400);
+    return `${days} day${days !== 1 ? "s" : ""} ago`;
+  }
+};
 
-    fetchActivities();
-  }, []);
-
+const RecentActivity = ({ activities = [] }) => {
   return (
     <Card title="Recent Activity">
       <div className="space-y-4">
@@ -58,7 +35,9 @@ const RecentActivity = () => {
             >
               <div className="flex-1">
                 <p className="text-gray-800">{activity.message}</p>
-                <p className="text-sm text-gray-500">{activity.time}</p>
+                <p className="text-sm text-gray-500">
+                  {formatTimestamp(activity.timestamp)}
+                </p>
               </div>
             </div>
           ))

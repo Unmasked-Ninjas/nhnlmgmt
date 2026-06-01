@@ -2,6 +2,7 @@ import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import PrivateRoute from "./PrivateRoute";
 import PublicRoute from "./PublicRoute";
+import AdminRoute from "./AdminRoute";
 
 // Auth
 import Login from "../components/modules/auth/Login";
@@ -20,6 +21,7 @@ import EditRoom from "../components/modules/rooms/EditRoom";
 // Bookings
 import BookingList from "../components/modules/booking/BookingList";
 import BookingForm from "../components/modules/booking/BookingForm";
+import BookingEdit from "../components/modules/booking/BookingEdit";
 import BookingDetails from "../components/modules/booking/BookingDetails";
 import RoomAvailability from "../components/modules/booking/RoomAvailability";
 import CheckInOut from "../components/modules/booking/CheckInOut";
@@ -27,6 +29,7 @@ import CheckInOut from "../components/modules/booking/CheckInOut";
 // KOT
 import KOTList from "../components/modules/kot/KOTList";
 import KOTForm from "../components/modules/kot/KOTForm";
+import KOTEdit from "../components/modules/kot/KOTEdit";
 import KOTDetails from "../components/modules/kot/KOTDetails";
 
 // Inventory
@@ -36,7 +39,7 @@ import StockManagement from "../components/modules/inventory/StockManagement";
 import LowStockAlert from "../components/modules/inventory/LowStockAlert";
 
 // Billing
-import BillingList from "../components/modules/billing/BillingList";
+import CheckoutList from "../components/modules/billing/CheckoutList";
 import InvoiceGeneration from "../components/modules/billing/InvoiceGeneration";
 import CheckoutSummary from "../components/modules/billing/CheckoutSummary";
 
@@ -104,17 +107,17 @@ const AppRoutes = () => {
       <Route
         path="/rooms/add"
         element={
-          <PrivateRoute>
+          <AdminRoute>
             <AddRoom />
-          </PrivateRoute>
+          </AdminRoute>
         }
       />
       <Route
         path="/rooms/edit/:id"
         element={
-          <PrivateRoute>
+          <AdminRoute>
             <EditRoom />
-          </PrivateRoute>
+          </AdminRoute>
         }
       />
 
@@ -132,6 +135,14 @@ const AppRoutes = () => {
         element={
           <PrivateRoute>
             <BookingForm />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/bookings/edit/:id"
+        element={
+          <PrivateRoute>
+            <BookingEdit />
           </PrivateRoute>
         }
       />
@@ -178,6 +189,14 @@ const AppRoutes = () => {
         }
       />
       <Route
+        path="/kot/edit/:id"
+        element={
+          <PrivateRoute>
+            <KOTEdit />
+          </PrivateRoute>
+        }
+      />
+      <Route
         path="/kot/:id"
         element={
           <PrivateRoute>
@@ -220,12 +239,12 @@ const AppRoutes = () => {
         }
       />
 
-      {/* Billing */}
+      {/* Billing / Checkout */}
       <Route
         path="/billing"
         element={
           <PrivateRoute>
-            <BillingList />
+            <CheckoutList />
           </PrivateRoute>
         }
       />
@@ -238,7 +257,7 @@ const AppRoutes = () => {
         }
       />
       <Route
-        path="/billing/checkout"
+        path="/billing/checkout/:type/:id"
         element={
           <PrivateRoute>
             <CheckoutSummary />
@@ -246,29 +265,29 @@ const AppRoutes = () => {
         }
       />
 
-      {/* Users */}
+      {/* Users - Admin Only */}
       <Route
         path="/users"
         element={
-          <PrivateRoute>
+          <AdminRoute>
             <UserList />
-          </PrivateRoute>
+          </AdminRoute>
         }
       />
       <Route
         path="/users/add"
         element={
-          <PrivateRoute>
+          <AdminRoute>
             <AddUser />
-          </PrivateRoute>
+          </AdminRoute>
         }
       />
       <Route
         path="/users/:id"
         element={
-          <PrivateRoute>
+          <AdminRoute>
             <UserProfile />
-          </PrivateRoute>
+          </AdminRoute>
         }
       />
 

@@ -13,6 +13,10 @@ export const kotService = {
     return await api.post("/kot", kotData);
   },
 
+  updateKOT: async (id, kotData) => {
+    return await api.put(`/kot/${id}`, kotData);
+  },
+
   updateKOTStatus: async (id, status) => {
     return await api.patch(`/kot/${id}/status`, { status });
   },
@@ -23,5 +27,9 @@ export const kotService = {
 
   getMenuItems: async () => {
     return await api.get("/kot/menu-items");
+  },
+
+  getOccupiedRooms: async () => {
+    return await api.get("/kot/occupied-rooms");
   },
 };

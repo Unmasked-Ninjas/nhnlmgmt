@@ -14,7 +14,7 @@ const generateToken = (user) => {
 // Register User
 exports.register = async (req, res, next) => {
   try {
-    const { name, email, password, phone, role = "staff" } = req.body;
+    const { name, email, password, phone, role = "user" } = req.body;
 
     // Check if user already exists
     const userExists = await db.query("SELECT * FROM users WHERE email = $1", [

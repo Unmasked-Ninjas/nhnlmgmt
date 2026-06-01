@@ -68,8 +68,9 @@ exports.createBooking = async (req, res, next) => {
   try {
     const {
       guest_name,
-      guest_email,
       guest_phone,
+      guest_id_type,
+      guest_id_number,
       room_id,
       check_in,
       check_out,
@@ -77,12 +78,21 @@ exports.createBooking = async (req, res, next) => {
       special_requests,
     } = req.body;
 
+    console.log("=== CREATE BOOKING REQUEST ===");
+    console.log("Guest Name:", guest_name);
+    console.log("Guest ID Type:", guest_id_type);
+    console.log("Room ID received:", room_id, typeof room_id);
+
     const booking_id = generateBookingId();
 
     // Calculate total amount (basic calculation based on nights)
-    const roomResult = await db.query("SELECT price FROM rooms WHERE id = $1", [
-      room_id,
-    ]);
+    const roomResult = await db.query(
+      "SELECT id, price, room_number FROM rooms WHERE id = $1",
+      [room_id],
+    );
+
+    console.log("Room query result:", roomResult.rows[0]);
+
     if (roomResult.rows.length === 0) {
       return res.status(404).json({ message: "Room not found" });
     }
@@ -94,18 +104,30 @@ exports.createBooking = async (req, res, next) => {
     );
     const total_amount = roomResult.rows[0].price * nights;
 
+    // Store the actual room number, not the database ID
+    const room_number = roomResult.rows[0].room_number;
+    const room_db_id = roomResult.rows[0].id;
+
+    console.log("Creating booking with:");
+    console.log("  booking_id:", booking_id);
+    console.log("  guest_name:", guest_name);
+    console.log("  room_id (storing room_number):", room_number);
+    console.log("  room_db_id (for status update):", room_db_id);
+    console.log("  total_amount:", total_amount);
+
     const result = await db.query(
       `INSERT INTO bookings 
-       (booking_id, guest_name, guest_email, guest_phone, room_id, check_in, check_out, 
+       (booking_id, guest_name, guest_phone, guest_id_type, guest_id_number, room_id, check_in, check_out, 
         number_of_guests, special_requests, total_amount, created_by, status) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'confirmed') 
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'confirmed') 
        RETURNING *`,
       [
         booking_id,
         guest_name,
-        guest_email,
         guest_phone,
-        room_id,
+        guest_id_type,
+        guest_id_number,
+        room_db_id, // Store database ID, not room_number
         check_in,
         check_out,
         number_of_guests,
@@ -115,11 +137,18 @@ exports.createBooking = async (req, res, next) => {
       ],
     );
 
-    // Update room status to reserved
+    console.log("Booking created:", result.rows[0]);
+
+    // Update room status to reserved using database ID
     await db.query("UPDATE rooms SET status = $1 WHERE id = $2", [
       "reserved",
-      room_id,
+      room_db_id,
     ]);
+
+    console.log(
+      "Room status updated to 'reserved' for room_number:",
+      room_number,
+    );
 
     res.status(201).json({
       success: true,
@@ -136,8 +165,9 @@ exports.updateBooking = async (req, res, next) => {
     const { id } = req.params;
     const {
       guest_name,
-      guest_email,
       guest_phone,
+      guest_id_type,
+      guest_id_number,
       check_in,
       check_out,
       number_of_guests,
@@ -146,15 +176,16 @@ exports.updateBooking = async (req, res, next) => {
 
     const result = await db.query(
       `UPDATE bookings 
-       SET guest_name = $1, guest_email = $2, guest_phone = $3, check_in = $4, 
-           check_out = $5, number_of_guests = $6, special_requests = $7, 
+       SET guest_name = $1, guest_phone = $2, guest_id_type = $3, guest_id_number = $4, 
+           check_in = $5, check_out = $6, number_of_guests = $7, special_requests = $8, 
            updated_at = CURRENT_TIMESTAMP 
-       WHERE id = $8 
+       WHERE id = $9 
        RETURNING *`,
       [
         guest_name,
-        guest_email,
         guest_phone,
+        guest_id_type,
+        guest_id_number,
         check_in,
         check_out,
         number_of_guests,
@@ -183,7 +214,9 @@ exports.checkIn = async (req, res, next) => {
 
     const result = await db.query(
       `UPDATE bookings 
-       SET status = 'checked-in', updated_at = CURRENT_TIMESTAMP 
+       SET status = 'checked-in', 
+           actual_check_in = CURRENT_TIMESTAMP,
+           updated_at = CURRENT_TIMESTAMP 
        WHERE id = $1 AND status = 'confirmed'
        RETURNING *`,
       [id],
@@ -218,7 +251,7 @@ exports.checkOut = async (req, res, next) => {
 
     const result = await db.query(
       `UPDATE bookings 
-       SET status = 'checked-out', updated_at = CURRENT_TIMESTAMP 
+       SET status = 'checked-out', actual_check_out = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP 
        WHERE id = $1 AND status = 'checked-in'
        RETURNING *`,
       [id],
@@ -272,6 +305,53 @@ exports.cancelBooking = async (req, res, next) => {
     res.json({
       success: true,
       message: "Booking cancelled successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Delete booking
+exports.deleteBooking = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    // Check if booking exists and get its status
+    const bookingCheck = await db.query(
+      "SELECT status, room_id FROM bookings WHERE id = $1",
+      [id],
+    );
+
+    if (bookingCheck.rows.length === 0) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    // Prevent deletion of checked-in or checked-out bookings
+    if (
+      bookingCheck.rows[0].status === "checked-in" ||
+      bookingCheck.rows[0].status === "checked-out"
+    ) {
+      return res.status(400).json({
+        message: "Cannot delete bookings that are checked-in or checked-out",
+      });
+    }
+
+    const result = await db.query(
+      "DELETE FROM bookings WHERE id = $1 RETURNING *",
+      [id],
+    );
+
+    // Update room status to available if booking had a room
+    if (result.rows[0].room_id) {
+      await db.query("UPDATE rooms SET status = $1 WHERE id = $2", [
+        "available",
+        result.rows[0].room_id,
+      ]);
+    }
+
+    res.json({
+      success: true,
+      message: "Booking deleted successfully",
     });
   } catch (error) {
     next(error);

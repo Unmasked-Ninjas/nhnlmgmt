@@ -14,6 +14,7 @@ const kotRoutes = require("./src/routes/kotRoutes");
 const inventoryRoutes = require("./src/routes/inventoryRoutes");
 const billingRoutes = require("./src/routes/billingRoutes");
 const userRoutes = require("./src/routes/userRoutes");
+const dashboardRoutes = require("./src/routes/dashboardRoutes");
 
 // Import middleware
 const errorHandler = require("./src/middleware/errorHandler");
@@ -45,6 +46,7 @@ app.use("/api/kot", kotRoutes);
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 // Error handling middleware (should be last)
 app.use(errorHandler);

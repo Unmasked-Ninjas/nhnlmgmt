@@ -1,13 +1,29 @@
 const express = require("express");
 const router = express.Router();
+const {
+  getAllKOTs,
+  getKOTById,
+  createKOT,
+  updateKOT,
+  updateKOTStatus,
+  deleteKOT,
+  getMenuItems,
+  getOccupiedRooms,
+} = require("../controllers/kotController");
 const { auth } = require("../middleware/auth");
 
-// Placeholder routes - implement controllers similarly
-router.get("/", auth, (req, res) => res.json({ message: "Get all KOTs" }));
-router.get("/:id", auth, (req, res) => res.json({ message: "Get KOT by ID" }));
-router.post("/", auth, (req, res) => res.json({ message: "Create KOT" }));
-router.patch("/:id/status", auth, (req, res) =>
-  res.json({ message: "Update KOT status" }),
-);
+// Get menu items
+router.get("/menu-items", auth, getMenuItems);
+
+// Get occupied rooms
+router.get("/occupied-rooms", auth, getOccupiedRooms);
+
+// KOT routes
+router.get("/", auth, getAllKOTs);
+router.get("/:id", auth, getKOTById);
+router.post("/", auth, createKOT);
+router.put("/:id", auth, updateKOT);
+router.patch("/:id/status", auth, updateKOTStatus);
+router.delete("/:id", auth, deleteKOT);
 
 module.exports = router;

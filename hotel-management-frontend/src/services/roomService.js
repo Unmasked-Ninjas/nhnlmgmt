@@ -1,8 +1,8 @@
 import api from "./api";
 
 export const roomService = {
-  getAllRooms: async () => {
-    return await api.get("/rooms");
+  getAllRooms: async (params = {}) => {
+    return await api.get("/rooms", { params });
   },
 
   getRoomById: async (id) => {

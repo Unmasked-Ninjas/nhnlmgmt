@@ -3,7 +3,7 @@ import React from "react";
 const Card = ({ children, title, className = "", headerAction }) => {
   return (
     <div
-      className={`bg-white rounded-lg shadow-md overflow-hidden ${className}`}
+      className={`bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden border border-gray-100 ${className}`}
     >
       {title && (
         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
